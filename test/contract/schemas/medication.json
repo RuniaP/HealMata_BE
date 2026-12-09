@@ -1,0 +1,521 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CreateScheduleRequest": {
+      "properties": {
+        "instructions": {
+          "type": "string"
+        },
+        "medication_name": {
+          "type": "string"
+        },
+        "recurrence": {
+          "$ref": "#/definitions/RecurrenceDto"
+        },
+        "timezone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "medication_name",
+        "instructions",
+        "recurrence",
+        "timezone"
+      ],
+      "type": "object"
+    },
+    "DoseEventDto": {
+      "properties": {
+        "actor_name": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "event_id": {
+          "type": "string"
+        },
+        "reason": {
+          "description": "Lý do hiệu chỉnh (AMEND_TAKEN, RETRACT_CONFIRMATION).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reported_taken_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/DoseEventType"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "event_id",
+        "type",
+        "reported_taken_at",
+        "actor_name",
+        "created_at",
+        "version"
+      ],
+      "type": "object"
+    },
+    "DoseEventRequest": {
+      "properties": {
+        "expected_version": {
+          "type": "number"
+        },
+        "reason": {
+          "description": "Bắt buộc với AMEND_TAKEN và RETRACT_CONFIRMATION.",
+          "type": "string"
+        },
+        "reported_taken_at": {
+          "description": "Bắt buộc với CONFIRM_TAKEN và AMEND_TAKEN; không gửi với RETRACT_CONFIRMATION.",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/definitions/DoseEventType"
+        }
+      },
+      "required": [
+        "type",
+        "expected_version"
+      ],
+      "type": "object"
+    },
+    "DoseEventResponse": {
+      "properties": {
+        "occurrence_id": {
+          "type": "string"
+        },
+        "operation_id": {
+          "type": "string"
+        },
+        "operation_status": {
+          "type": "string"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "NOT_REPORTED",
+            "CONFIRMED"
+          ],
+          "type": "string"
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "operation_id",
+        "operation_status",
+        "profile_id",
+        "occurrence_id",
+        "version",
+        "status"
+      ],
+      "type": "object"
+    },
+    "DoseEventType": {
+      "description": "Sự kiện ghi nhận lần dùng (Flow 03). Backend CHƯA có Flow 03, đây là giả định (xem docs/medication-api-assumptions.md):\n- CONFIRM_TAKEN: tự báo \"Đã uống\"; - AMEND_TAKEN: hiệu chỉnh thời điểm tự báo; - RETRACT_CONFIRMATION: bỏ xác nhận nhầm. Mọi hiệu chỉnh tạo MỘT SỰ KIỆN MỚI, bản gốc và dấu vết được giữ nguyên.",
+      "enum": [
+        "CONFIRM_TAKEN",
+        "AMEND_TAKEN",
+        "RETRACT_CONFIRMATION"
+      ],
+      "type": "string"
+    },
+    "DoseHistoryItem": {
+      "properties": {
+        "events": {
+          "items": {
+            "$ref": "#/definitions/DoseEventDto"
+          },
+          "type": "array"
+        },
+        "medication_name": {
+          "type": "string"
+        },
+        "occurrence_id": {
+          "type": "string"
+        },
+        "schedule_id": {
+          "type": "string"
+        },
+        "scheduled_at": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "NOT_REPORTED",
+            "CONFIRMED"
+          ],
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string"
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "occurrence_id",
+        "schedule_id",
+        "medication_name",
+        "scheduled_at",
+        "timezone",
+        "status",
+        "version",
+        "events"
+      ],
+      "type": "object"
+    },
+    "DoseHistoryResponse": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/DoseHistoryItem"
+          },
+          "type": "array"
+        },
+        "next_cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "type": "object"
+    },
+    "DoseOccurrenceDto": {
+      "properties": {
+        "allowed_actions": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "current_event": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/DoseEventDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "events": {
+          "items": {
+            "$ref": "#/definitions/DoseEventDto"
+          },
+          "type": "array"
+        },
+        "instructions": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "medication_name": {
+          "type": "string"
+        },
+        "occurrence_id": {
+          "type": "string"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "schedule_id": {
+          "type": "string"
+        },
+        "schedule_version": {
+          "type": "number"
+        },
+        "scheduled_at": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "NOT_REPORTED",
+            "CONFIRMED"
+          ],
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string"
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "occurrence_id",
+        "profile_id",
+        "schedule_id",
+        "schedule_version",
+        "medication_name",
+        "instructions",
+        "scheduled_at",
+        "timezone",
+        "status",
+        "version",
+        "current_event",
+        "events",
+        "allowed_actions"
+      ],
+      "type": "object"
+    },
+    "MedicationDraft": {
+      "properties": {
+        "endDate": {
+          "type": "string"
+        },
+        "instruction": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "repeat": {
+          "$ref": "#/definitions/RecurrenceType"
+        },
+        "startDate": {
+          "type": "string"
+        },
+        "time": {
+          "type": "string"
+        },
+        "weekdays": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "instruction",
+        "repeat",
+        "weekdays",
+        "time",
+        "startDate",
+        "endDate"
+      ],
+      "type": "object"
+    },
+    "RecurrenceDto": {
+      "properties": {
+        "end_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "local_times": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "start_date": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/definitions/RecurrenceType"
+        },
+        "weekdays": {
+          "description": "WEEKLY: 0 = Chủ nhật ... 6 = Thứ bảy (giả định).",
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "local_times",
+        "start_date"
+      ],
+      "type": "object"
+    },
+    "RecurrenceType": {
+      "enum": [
+        "DAILY",
+        "ONCE",
+        "WEEKLY"
+      ],
+      "type": "string"
+    },
+    "ScheduleDto": {
+      "properties": {
+        "effective_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "instructions": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "medication_name": {
+          "type": "string"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "recurrence": {
+          "$ref": "#/definitions/RecurrenceDto"
+        },
+        "schedule_id": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ACTIVE",
+            "STOPPED"
+          ],
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string"
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "schedule_id",
+        "profile_id",
+        "medication_name",
+        "instructions",
+        "recurrence",
+        "timezone",
+        "status",
+        "version",
+        "effective_at"
+      ],
+      "type": "object"
+    },
+    "ScheduleListResponse": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/ScheduleDto"
+          },
+          "type": "array"
+        },
+        "next_cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "type": "object"
+    },
+    "ScheduleWriteResponse": {
+      "description": "Response 201/200 của lệnh ghi lịch (ví dụ trong handoff).",
+      "properties": {
+        "effective_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operation_id": {
+          "type": "string"
+        },
+        "operation_status": {
+          "type": "string"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "schedule_id": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ACTIVE",
+            "STOPPED"
+          ],
+          "type": "string"
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "operation_id",
+        "operation_status",
+        "profile_id",
+        "schedule_id",
+        "version",
+        "status",
+        "effective_at"
+      ],
+      "type": "object"
+    },
+    "StopScheduleRequest": {
+      "properties": {
+        "expected_version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "expected_version"
+      ],
+      "type": "object"
+    },
+    "UpdateScheduleRequest": {
+      "properties": {
+        "expected_version": {
+          "type": "number"
+        },
+        "instructions": {
+          "type": "string"
+        },
+        "medication_name": {
+          "type": "string"
+        },
+        "recurrence": {
+          "$ref": "#/definitions/RecurrenceDto"
+        },
+        "timezone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "expected_version"
+      ],
+      "type": "object"
+    }
+  }
+}

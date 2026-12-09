@@ -1,0 +1,189 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "ConsultDocumentDto": {
+      "description": "Người dùng chỉ thấy tài liệu đã công bố; bản nháp không lộ ra.",
+      "properties": {
+        "author_name": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        },
+        "booking_id": {
+          "type": "string"
+        },
+        "previous_versions": {
+          "description": "Số phiên bản cũ được bảo lưu sau hiệu chỉnh.",
+          "type": "number"
+        },
+        "published_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "$ref": "#/definitions/DocumentStatus"
+        },
+        "title": {
+          "type": "string"
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "booking_id",
+        "status",
+        "version",
+        "title",
+        "body",
+        "author_name",
+        "published_at",
+        "previous_versions"
+      ],
+      "type": "object"
+    },
+    "DocumentStatus": {
+      "enum": [
+        "NOT_PUBLISHED",
+        "PUBLISHED"
+      ],
+      "type": "string"
+    },
+    "PacketDto": {
+      "description": "Dữ liệu chia sẻ cho MỘT lịch tư vấn (không phải quyền dài hạn). Mỗi lần chia sẻ hoặc thu hồi tăng `version`.",
+      "properties": {
+        "booking_id": {
+          "type": "string"
+        },
+        "recipient_name": {
+          "type": "string"
+        },
+        "report_ids": {
+          "description": "Báo cáo đã lưu được đưa vào packet (khi scope có REPORT).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "scope": {
+          "items": {
+            "$ref": "#/definitions/PacketScope"
+          },
+          "type": "array"
+        },
+        "shared": {
+          "type": "boolean"
+        },
+        "shared_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "booking_id",
+        "shared",
+        "version",
+        "scope",
+        "report_ids",
+        "shared_at",
+        "recipient_name"
+      ],
+      "type": "object"
+    },
+    "PacketScope": {
+      "enum": [
+        "MEDICINE",
+        "HEALTH",
+        "REPORT"
+      ],
+      "type": "string"
+    },
+    "RevokePacketRequest": {
+      "properties": {
+        "expected_version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "expected_version"
+      ],
+      "type": "object"
+    },
+    "SessionDto": {
+      "properties": {
+        "booking_id": {
+          "type": "string"
+        },
+        "ended_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "joined_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "service_confirmed": {
+          "description": "Bác sĩ đã xác nhận dịch vụ hoàn tất. Tách riêng với kết thúc kết nối và công bố tài liệu.",
+          "type": "boolean"
+        },
+        "status": {
+          "$ref": "#/definitions/SessionStatus"
+        }
+      },
+      "required": [
+        "booking_id",
+        "status",
+        "joined_at",
+        "ended_at",
+        "service_confirmed"
+      ],
+      "type": "object"
+    },
+    "SessionStatus": {
+      "enum": [
+        "WAITING",
+        "CONNECTED",
+        "INTERRUPTED",
+        "ENDED"
+      ],
+      "type": "string"
+    },
+    "SharePacketRequest": {
+      "properties": {
+        "expected_version": {
+          "type": "number"
+        },
+        "report_ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "scope": {
+          "items": {
+            "$ref": "#/definitions/PacketScope"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "scope",
+        "report_ids",
+        "expected_version"
+      ],
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "TodayDose": {
+      "description": "Dữ liệu màn Hôm nay sau khi chuyển cho UI.",
+      "properties": {
+        "confirmed": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "instruction": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "time": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "time",
+        "instruction",
+        "confirmed"
+      ],
+      "type": "object"
+    },
+    "TodayOccurrenceDto": {
+      "properties": {
+        "instructions": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "medication_name": {
+          "type": "string"
+        },
+        "occurrence_id": {
+          "type": "string"
+        },
+        "report_status": {
+          "description": "CONFIRMED khi có xác nhận hợp lệ; còn lại hiển thị \"Chưa xác nhận\".",
+          "type": "string"
+        },
+        "schedule_id": {
+          "type": "string"
+        },
+        "scheduled_at": {
+          "type": "string"
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "occurrence_id",
+        "schedule_id",
+        "medication_name",
+        "instructions",
+        "scheduled_at",
+        "report_status",
+        "version"
+      ],
+      "type": "object"
+    },
+    "TodayResponse": {
+      "properties": {
+        "date": {
+          "type": "string"
+        },
+        "health_record_count": {
+          "type": "number"
+        },
+        "occurrences": {
+          "items": {
+            "$ref": "#/definitions/TodayOccurrenceDto"
+          },
+          "type": "array"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "reminders_enabled": {
+          "type": "boolean"
+        },
+        "timezone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile_id",
+        "date",
+        "timezone",
+        "occurrences",
+        "health_record_count",
+        "reminders_enabled"
+      ],
+      "type": "object"
+    },
+    "TodaySummary": {
+      "properties": {
+        "doses": {
+          "items": {
+            "$ref": "#/definitions/TodayDose"
+          },
+          "type": "array"
+        },
+        "healthRecordCount": {
+          "type": "number"
+        },
+        "remindersEnabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "doses",
+        "healthRecordCount",
+        "remindersEnabled"
+      ],
+      "type": "object"
+    }
+  }
+}

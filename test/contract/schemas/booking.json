@@ -1,0 +1,455 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BookingBlockedReason": {
+      "description": "Điều kiện đổi và hủy do server tính (Flow 15). App chỉ hiển thị, không tự suy ra tiền.",
+      "enum": [
+        "NOT_CONFIRMED",
+        "WINDOW_CLOSED"
+      ],
+      "type": "string"
+    },
+    "BookingDraft": {
+      "properties": {
+        "confirmed": {
+          "type": "boolean"
+        },
+        "date": {
+          "type": "string"
+        },
+        "patientProfileId": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "slot": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "patientProfileId",
+        "date",
+        "slot",
+        "reason",
+        "confirmed"
+      ],
+      "type": "object"
+    },
+    "BookingDto": {
+      "properties": {
+        "booking_id": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "doctor_id": {
+          "type": "string"
+        },
+        "doctor_name": {
+          "type": "string"
+        },
+        "patient_name": {
+          "type": "string"
+        },
+        "patient_profile_id": {
+          "description": "Hồ sơ của người được tư vấn (dùng để biết ai được chia sẻ dữ liệu cho buổi tư vấn).",
+          "type": "string"
+        },
+        "payment_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "description": "Lý do tư vấn đã nhập khi đặt (điền sẵn khi đổi lịch).",
+          "type": "string"
+        },
+        "refund": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RefundDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "slot": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/BookingStatus"
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "booking_id",
+        "doctor_id",
+        "doctor_name",
+        "patient_name",
+        "date",
+        "slot",
+        "status",
+        "version",
+        "payment_ref",
+        "refund",
+        "created_at"
+      ],
+      "type": "object"
+    },
+    "BookingPolicyDto": {
+      "properties": {
+        "blocked_reason": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/BookingBlockedReason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "booking_id": {
+          "type": "string"
+        },
+        "can_cancel": {
+          "type": "boolean"
+        },
+        "can_change": {
+          "type": "boolean"
+        },
+        "change_fee_vnd": {
+          "type": "number"
+        },
+        "deadline_at": {
+          "description": "Hạn đổi hoặc hủy tự phục vụ (chính sách mẫu: 2 giờ trước lịch hẹn).",
+          "type": "string"
+        },
+        "refund_vnd": {
+          "description": "Số tiền dự kiến hoàn nếu hủy bây giờ; chưa phải tiền đã về.",
+          "type": "number"
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "booking_id",
+        "version",
+        "can_change",
+        "can_cancel",
+        "deadline_at",
+        "change_fee_vnd",
+        "refund_vnd",
+        "blocked_reason"
+      ],
+      "type": "object"
+    },
+    "BookingStatus": {
+      "enum": [
+        "CONFIRMED",
+        "PENDING",
+        "CANCELLED"
+      ],
+      "type": "string"
+    },
+    "CancelRequest": {
+      "properties": {
+        "expected_version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "expected_version"
+      ],
+      "type": "object"
+    },
+    "DoctorDto": {
+      "properties": {
+        "doctor_id": {
+          "type": "string"
+        },
+        "experience": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "price_vnd": {
+          "type": "number"
+        },
+        "rating": {
+          "description": "Điểm đánh giá, dữ liệu minh họa.",
+          "type": "string"
+        },
+        "specialty": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "doctor_id",
+        "name",
+        "specialty",
+        "experience",
+        "rating",
+        "price_vnd"
+      ],
+      "type": "object"
+    },
+    "HoldDto": {
+      "properties": {
+        "date": {
+          "type": "string"
+        },
+        "doctor_id": {
+          "type": "string"
+        },
+        "expires_at": {
+          "description": "Giữ chỗ hết hạn lúc này (5 phút kể từ khi giữ).",
+          "type": "string"
+        },
+        "hold_id": {
+          "type": "string"
+        },
+        "patient_name": {
+          "type": "string"
+        },
+        "patient_profile_id": {
+          "type": "string"
+        },
+        "quote": {
+          "$ref": "#/definitions/QuoteDto"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "slot": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/HoldStatus"
+        }
+      },
+      "required": [
+        "hold_id",
+        "doctor_id",
+        "patient_profile_id",
+        "patient_name",
+        "date",
+        "slot",
+        "reason",
+        "status",
+        "expires_at",
+        "quote"
+      ],
+      "type": "object"
+    },
+    "HoldRequest": {
+      "properties": {
+        "confirmed_patient": {
+          "description": "Người đặt đã xác nhận đúng người được tư vấn (bắt buộc).",
+          "type": "boolean"
+        },
+        "date": {
+          "type": "string"
+        },
+        "doctor_id": {
+          "type": "string"
+        },
+        "patient_name": {
+          "description": "Tên hiển thị; server lấy từ hồ sơ, bản giả lập dùng giá trị này.",
+          "type": "string"
+        },
+        "patient_profile_id": {
+          "type": "string"
+        },
+        "payer_name": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "slot": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "doctor_id",
+        "patient_profile_id",
+        "patient_name",
+        "payer_name",
+        "date",
+        "slot",
+        "reason",
+        "confirmed_patient"
+      ],
+      "type": "object"
+    },
+    "HoldStatus": {
+      "enum": [
+        "HELD",
+        "EXPIRED",
+        "CONVERTED"
+      ],
+      "type": "string"
+    },
+    "PayRequest": {
+      "properties": {
+        "simulated_result": {
+          "$ref": "#/definitions/SimulatedPayResult"
+        }
+      },
+      "type": "object"
+    },
+    "PayResponse": {
+      "properties": {
+        "booking": {
+          "$ref": "#/definitions/BookingDto"
+        },
+        "hold": {
+          "$ref": "#/definitions/HoldDto"
+        },
+        "payment_ref": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "payment_ref",
+        "hold",
+        "booking"
+      ],
+      "type": "object"
+    },
+    "QuoteDto": {
+      "properties": {
+        "date": {
+          "type": "string"
+        },
+        "doctor_name": {
+          "type": "string"
+        },
+        "fee_vnd": {
+          "type": "number"
+        },
+        "patient_name": {
+          "type": "string"
+        },
+        "payer_name": {
+          "type": "string"
+        },
+        "slot": {
+          "type": "string"
+        },
+        "timezone": {
+          "const": "Asia/Ho_Chi_Minh",
+          "type": "string"
+        },
+        "total_vnd": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "doctor_name",
+        "patient_name",
+        "payer_name",
+        "date",
+        "slot",
+        "timezone",
+        "fee_vnd",
+        "total_vnd"
+      ],
+      "type": "object"
+    },
+    "RefundDto": {
+      "properties": {
+        "amount_vnd": {
+          "type": "number"
+        },
+        "reference": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/RefundStatus"
+        }
+      },
+      "required": [
+        "status",
+        "reference",
+        "amount_vnd"
+      ],
+      "type": "object"
+    },
+    "RefundStatus": {
+      "enum": [
+        "REQUESTED",
+        "PROCESSING",
+        "VERIFIED"
+      ],
+      "type": "string"
+    },
+    "RescheduleRequest": {
+      "properties": {
+        "confirmed_patient": {
+          "description": "Người đổi đã xác nhận đúng người được tư vấn (bắt buộc).",
+          "type": "boolean"
+        },
+        "date": {
+          "type": "string"
+        },
+        "expected_version": {
+          "description": "Phiên bản lịch lúc xem; lệch thì server trả VERSION_CONFLICT.",
+          "type": "number"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "slot": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "date",
+        "slot",
+        "reason",
+        "confirmed_patient",
+        "expected_version"
+      ],
+      "type": "object"
+    },
+    "SimulatedPayResult": {
+      "description": "Kết quả cổng thanh toán. \"confirmed\": thanh toán thành công; \"pending\": đã trả nhưng chưa tạo được lịch. Chỉ bản giả lập dùng.",
+      "enum": [
+        "confirmed",
+        "pending"
+      ],
+      "type": "string"
+    },
+    "SlotDto": {
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string"
+        },
+        "slot": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "slot",
+        "label",
+        "available"
+      ],
+      "type": "object"
+    }
+  }
+}

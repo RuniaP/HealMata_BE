@@ -1,0 +1,299 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AccessGrantDto": {
+      "properties": {
+        "activated_at": {
+          "type": "string"
+        },
+        "counterpart_name": {
+          "type": "string"
+        },
+        "direction": {
+          "$ref": "#/definitions/Direction"
+        },
+        "grant_id": {
+          "type": "string"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "profile_name": {
+          "type": "string"
+        },
+        "relation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scopes": {
+          "$ref": "#/definitions/AccessScopes"
+        },
+        "status": {
+          "$ref": "#/definitions/GrantStatus"
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "grant_id",
+        "profile_id",
+        "profile_name",
+        "direction",
+        "counterpart_name",
+        "relation",
+        "scopes",
+        "status",
+        "version",
+        "activated_at"
+      ],
+      "type": "object"
+    },
+    "AccessScopes": {
+      "properties": {
+        "edit": {
+          "type": "boolean"
+        },
+        "health": {
+          "type": "boolean"
+        },
+        "medicine": {
+          "type": "boolean"
+        },
+        "schedule": {
+          "type": "boolean"
+        },
+        "write": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schedule",
+        "medicine",
+        "health",
+        "write",
+        "edit"
+      ],
+      "type": "object"
+    },
+    "CreateInvitationRequest": {
+      "properties": {
+        "recipient_email": {
+          "type": "string"
+        },
+        "recipient_name": {
+          "type": "string"
+        },
+        "scopes": {
+          "$ref": "#/definitions/AccessScopes"
+        }
+      },
+      "required": [
+        "recipient_name",
+        "recipient_email",
+        "scopes"
+      ],
+      "type": "object"
+    },
+    "Direction": {
+      "enum": [
+        "OUTGOING",
+        "INCOMING"
+      ],
+      "type": "string"
+    },
+    "FamilyOverview": {
+      "description": "Tổng quan cho tab Gia đình của một hồ sơ.",
+      "properties": {
+        "incomingGrants": {
+          "items": {
+            "$ref": "#/definitions/AccessGrantDto"
+          },
+          "type": "array"
+        },
+        "incomingInvitations": {
+          "items": {
+            "$ref": "#/definitions/InvitationDto"
+          },
+          "type": "array"
+        },
+        "outgoingGrants": {
+          "items": {
+            "$ref": "#/definitions/AccessGrantDto"
+          },
+          "type": "array"
+        },
+        "outgoingInvitations": {
+          "items": {
+            "$ref": "#/definitions/InvitationDto"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "outgoingGrants",
+        "incomingGrants",
+        "outgoingInvitations",
+        "incomingInvitations"
+      ],
+      "type": "object"
+    },
+    "GrantListResponse": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/AccessGrantDto"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "type": "object"
+    },
+    "GrantStatus": {
+      "enum": [
+        "ACTIVE",
+        "REVOKED"
+      ],
+      "type": "string"
+    },
+    "InvitationDto": {
+      "properties": {
+        "code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "counterpart_email_masked": {
+          "type": "string"
+        },
+        "counterpart_name": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "direction": {
+          "$ref": "#/definitions/Direction"
+        },
+        "invitation_id": {
+          "type": "string"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "profile_name": {
+          "type": "string"
+        },
+        "scopes": {
+          "$ref": "#/definitions/AccessScopes"
+        },
+        "status": {
+          "$ref": "#/definitions/InvitationStatus"
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "invitation_id",
+        "profile_id",
+        "profile_name",
+        "direction",
+        "counterpart_name",
+        "counterpart_email_masked",
+        "scopes",
+        "status",
+        "code",
+        "version",
+        "created_at"
+      ],
+      "type": "object"
+    },
+    "InvitationListResponse": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/InvitationDto"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "type": "object"
+    },
+    "InvitationStatus": {
+      "enum": [
+        "PENDING",
+        "ACCEPTED",
+        "DECLINED",
+        "CANCELLED",
+        "REJECTED",
+        "COMPLETED"
+      ],
+      "type": "string"
+    },
+    "InviteDraft": {
+      "properties": {
+        "recipientEmail": {
+          "type": "string"
+        },
+        "recipientName": {
+          "type": "string"
+        },
+        "scopes": {
+          "$ref": "#/definitions/AccessScopes"
+        }
+      },
+      "required": [
+        "recipientName",
+        "recipientEmail",
+        "scopes"
+      ],
+      "type": "object"
+    },
+    "ReduceGrantRequest": {
+      "properties": {
+        "expected_version": {
+          "type": "number"
+        },
+        "scopes": {
+          "$ref": "#/definitions/AccessScopes"
+        }
+      },
+      "required": [
+        "expected_version",
+        "scopes"
+      ],
+      "type": "object"
+    },
+    "ScopeKey": {
+      "enum": [
+        "schedule",
+        "medicine",
+        "health",
+        "write",
+        "edit"
+      ],
+      "type": "string"
+    },
+    "VersionedRequest": {
+      "properties": {
+        "expected_version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "expected_version"
+      ],
+      "type": "object"
+    }
+  }
+}

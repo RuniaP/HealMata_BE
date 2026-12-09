@@ -1,0 +1,630 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CheckinAnswers": {
+      "description": "Đáp án lưu theo MÃ ổn định (không phụ thuộc ngôn ngữ). null = đã bỏ qua.",
+      "properties": {
+        "activityMinutes": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "feeling": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "severity": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "sleepHours": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "sleepQuality": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "stress": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "symptom": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "DeleteAccountRequest": {
+      "properties": {
+        "confirmation": {
+          "const": "XOA",
+          "type": "string"
+        }
+      },
+      "required": [
+        "confirmation"
+      ],
+      "type": "object"
+    },
+    "DeletionRequestDto": {
+      "properties": {
+        "received_at": {
+          "type": "string"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/DeletionStatus"
+        },
+        "stores": {
+          "description": "Từng kho dữ liệu đã được xử lý xong hay chưa.",
+          "properties": {
+            "files": {
+              "type": "boolean"
+            },
+            "health": {
+              "type": "boolean"
+            },
+            "profile": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "profile",
+            "health",
+            "files"
+          ],
+          "type": "object"
+        },
+        "updated_at": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "request_id",
+        "status",
+        "stores",
+        "received_at",
+        "updated_at"
+      ],
+      "type": "object"
+    },
+    "DeletionStatus": {
+      "enum": [
+        "PROCESSING",
+        "COMPLETE"
+      ],
+      "type": "string"
+    },
+    "DeletionStoreKey": {
+      "enum": [
+        "profile",
+        "health",
+        "files"
+      ],
+      "type": "string"
+    },
+    "DoseEventType": {
+      "description": "Sự kiện ghi nhận lần dùng (Flow 03). Backend CHƯA có Flow 03, đây là giả định (xem docs/medication-api-assumptions.md):\n- CONFIRM_TAKEN: tự báo \"Đã uống\"; - AMEND_TAKEN: hiệu chỉnh thời điểm tự báo; - RETRACT_CONFIRMATION: bỏ xác nhận nhầm. Mọi hiệu chỉnh tạo MỘT SỰ KIỆN MỚI, bản gốc và dấu vết được giữ nguyên.",
+      "enum": [
+        "CONFIRM_TAKEN",
+        "AMEND_TAKEN",
+        "RETRACT_CONFIRMATION"
+      ],
+      "type": "string"
+    },
+    "ExportJob": {
+      "properties": {
+        "cutoff": {
+          "description": "Mốc dữ liệu: dữ liệu trong tệp là dữ liệu tại thời điểm này.",
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        },
+        "id": {
+          "description": "Mã yêu cầu, ví dụ EXP-3F9A1C2B.",
+          "type": "string"
+        },
+        "ownerName": {
+          "type": "string"
+        },
+        "profileId": {
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/definitions/ExportScope"
+        },
+        "snapshot": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ExportSnapshot"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "$ref": "#/definitions/ExportJobStatus"
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "scope",
+        "profileId",
+        "ownerName",
+        "cutoff",
+        "snapshot"
+      ],
+      "type": "object"
+    },
+    "ExportJobStatus": {
+      "enum": [
+        "PROCESSING",
+        "READY",
+        "FAILED"
+      ],
+      "type": "string"
+    },
+    "ExportScope": {
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/definitions/ExportType"
+        }
+      },
+      "required": [
+        "type",
+        "from",
+        "to"
+      ],
+      "type": "object"
+    },
+    "ExportSnapshot": {
+      "description": "Nội dung tệp xuất (JSON): dữ liệu gốc của chủ hồ sơ tại một mốc thời gian.",
+      "properties": {
+        "confirmations": {
+          "items": {
+            "$ref": "#/definitions/ExportedConfirmation"
+          },
+          "type": "array"
+        },
+        "cutoff": {
+          "type": "string"
+        },
+        "format": {
+          "const": "healmata-export",
+          "type": "string"
+        },
+        "health": {
+          "items": {
+            "$ref": "#/definitions/HealthRecordDto"
+          },
+          "type": "array"
+        },
+        "medicines": {
+          "items": {
+            "$ref": "#/definitions/ExportedMedicine"
+          },
+          "type": "array"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "range": {
+          "properties": {
+            "from": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ],
+          "type": "object"
+        },
+        "scope": {
+          "$ref": "#/definitions/ExportType"
+        },
+        "version": {
+          "const": 1,
+          "type": "number"
+        }
+      },
+      "required": [
+        "format",
+        "version",
+        "owner",
+        "cutoff",
+        "range",
+        "scope",
+        "notes"
+      ],
+      "type": "object"
+    },
+    "ExportType": {
+      "enum": [
+        "ALL",
+        "MEDICATION",
+        "HEALTH"
+      ],
+      "type": "string"
+    },
+    "ExportedConfirmation": {
+      "properties": {
+        "events": {
+          "items": {
+            "properties": {
+              "actor": {
+                "type": "string"
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "recordedAt": {
+                "type": "string"
+              },
+              "reportedTakenAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "type": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/DoseEventType"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "reportedTakenAt",
+              "actor",
+              "recordedAt",
+              "reason"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "medicationName": {
+          "type": "string"
+        },
+        "occurrenceId": {
+          "type": "string"
+        },
+        "scheduleId": {
+          "type": "string"
+        },
+        "scheduledAt": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "NOT_REPORTED",
+            "CONFIRMED"
+          ],
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "occurrenceId",
+        "scheduleId",
+        "medicationName",
+        "scheduledAt",
+        "timezone",
+        "status",
+        "events"
+      ],
+      "type": "object"
+    },
+    "ExportedMedicine": {
+      "properties": {
+        "instructions": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "medicationName": {
+          "type": "string"
+        },
+        "recurrence": {
+          "$ref": "#/definitions/RecurrenceDto"
+        },
+        "scheduleId": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ACTIVE",
+            "STOPPED"
+          ],
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string"
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "scheduleId",
+        "medicationName",
+        "instructions",
+        "recurrence",
+        "timezone",
+        "status",
+        "version"
+      ],
+      "type": "object"
+    },
+    "HealthKind": {
+      "enum": [
+        "MEASUREMENT",
+        "CHECKIN"
+      ],
+      "type": "string"
+    },
+    "HealthMetric": {
+      "enum": [
+        "BLOOD_PRESSURE",
+        "HEART_RATE",
+        "WEIGHT",
+        "TEMPERATURE"
+      ],
+      "type": "string"
+    },
+    "HealthRecordDto": {
+      "properties": {
+        "actor_name": {
+          "type": "string"
+        },
+        "answers": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/CheckinAnswers"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "$ref": "#/definitions/HealthKind"
+        },
+        "measured_at": {
+          "type": "string"
+        },
+        "metric": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/HealthMetric"
+            },
+            {
+              "const": "CHECKIN",
+              "type": "string"
+            }
+          ]
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "questionnaire_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "record_id": {
+          "type": "string"
+        },
+        "revisions": {
+          "items": {
+            "$ref": "#/definitions/HealthRevisionDto"
+          },
+          "type": "array"
+        },
+        "source": {
+          "$ref": "#/definitions/HealthSource"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "record_id",
+        "profile_id",
+        "kind",
+        "metric",
+        "value",
+        "unit",
+        "measured_at",
+        "source",
+        "actor_name",
+        "version",
+        "revisions",
+        "answers",
+        "questionnaire_version"
+      ],
+      "type": "object"
+    },
+    "HealthRevisionDto": {
+      "properties": {
+        "actor_name": {
+          "type": "string"
+        },
+        "measured_at": {
+          "type": "string"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "recorded_at": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "version",
+        "value",
+        "measured_at",
+        "reason",
+        "actor_name",
+        "recorded_at"
+      ],
+      "type": "object"
+    },
+    "HealthSource": {
+      "enum": [
+        "SELF_ENTRY",
+        "EXTERNAL_DEVICE",
+        "CAREGIVER_ENTRY",
+        "SELF_REPORT"
+      ],
+      "type": "string"
+    },
+    "RecurrenceDto": {
+      "properties": {
+        "end_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "local_times": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "start_date": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/definitions/RecurrenceType"
+        },
+        "weekdays": {
+          "description": "WEEKLY: 0 = Chủ nhật ... 6 = Thứ bảy (giả định).",
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "local_times",
+        "start_date"
+      ],
+      "type": "object"
+    },
+    "RecurrenceType": {
+      "enum": [
+        "DAILY",
+        "ONCE",
+        "WEEKLY"
+      ],
+      "type": "string"
+    },
+    "StoredDeletionRequest": {
+      "description": "Con trỏ lưu trên máy để theo dõi yêu cầu sau khi phiên đăng nhập đã bị khóa.",
+      "properties": {
+        "receivedAt": {
+          "type": "string"
+        },
+        "requestId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "requestId",
+        "receivedAt"
+      ],
+      "type": "object"
+    },
+    "exportTypeLabel": {
+      "$comment": "(t: ExportType) =>undefined",
+      "properties": {
+        "namedArgs": {
+          "additionalProperties": false,
+          "properties": {
+            "t": {
+              "$ref": "#/definitions/ExportType"
+            }
+          },
+          "required": [
+            "t"
+          ],
+          "type": "object"
+        }
+      },
+      "type": "object"
+    }
+  }
+}

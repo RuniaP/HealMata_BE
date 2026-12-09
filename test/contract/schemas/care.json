@@ -1,0 +1,345 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "CareAction": {
+      "description": "Việc người xem được phép làm với việc này (server tính theo người gọi, app chỉ bật hoặc tắt nút theo đây).",
+      "enum": [
+        "ACCEPT",
+        "DECLINE",
+        "COMPLETE",
+        "REQUEST_HANDOFF",
+        "ACCEPT_HANDOFF",
+        "DECLINE_HANDOFF",
+        "REASSIGN",
+        "CANCEL"
+      ],
+      "type": "string"
+    },
+    "CareCandidatesResponse": {
+      "description": "Người đủ điều kiện nhận việc: có quyền (grant) còn hiệu lực trên hồ sơ.",
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/CarePerson"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "type": "object"
+    },
+    "CareHandoff": {
+      "properties": {
+        "note": {
+          "type": "string"
+        },
+        "recipient": {
+          "$ref": "#/definitions/CarePerson"
+        },
+        "sender": {
+          "$ref": "#/definitions/CarePerson"
+        },
+        "status": {
+          "const": "PENDING",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sender",
+        "recipient",
+        "note",
+        "status"
+      ],
+      "type": "object"
+    },
+    "CareHistoryEvent": {
+      "properties": {
+        "at": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "text"
+      ],
+      "type": "object"
+    },
+    "CarePerson": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "type": "object"
+    },
+    "CareReminderPreference": {
+      "description": "Tùy chọn nhắc phối hợp (HM-SCR-48): tách riêng với nhắc thuốc.",
+      "properties": {
+        "due": {
+          "type": "boolean"
+        },
+        "handoff": {
+          "type": "boolean"
+        },
+        "invite": {
+          "type": "boolean"
+        },
+        "quietFrom": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "invite",
+        "due",
+        "handoff",
+        "quietFrom"
+      ],
+      "type": "object"
+    },
+    "CareRole": {
+      "enum": [
+        "OWNER",
+        "ASSIGNEE",
+        "INVITEE",
+        "HANDOFF_RECIPIENT",
+        "VIEWER"
+      ],
+      "type": "string"
+    },
+    "CareTaskDraft": {
+      "properties": {
+        "due": {
+          "type": "string"
+        },
+        "inviteeId": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "note",
+        "due",
+        "inviteeId"
+      ],
+      "type": "object"
+    },
+    "CareTaskDto": {
+      "properties": {
+        "allowed_actions": {
+          "items": {
+            "$ref": "#/definitions/CareAction"
+          },
+          "type": "array"
+        },
+        "assignee": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/CarePerson"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Người hiện hành (đã nhận việc)."
+        },
+        "due_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "handoff": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/CareHandoff"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "history": {
+          "items": {
+            "$ref": "#/definitions/CareHistoryEvent"
+          },
+          "type": "array"
+        },
+        "invited": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/CarePerson"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Người đang được mời nhận việc."
+        },
+        "my_role": {
+          "$ref": "#/definitions/CareRole"
+        },
+        "note": {
+          "type": "string"
+        },
+        "owner": {
+          "$ref": "#/definitions/CarePerson"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "profile_name": {
+          "description": "Người được chăm sóc (chủ hồ sơ).",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/CareTaskStatus"
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "version": {
+          "description": "Tăng mỗi lần việc đổi: lệnh ghi gửi kèm expected_version.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "task_id",
+        "profile_id",
+        "profile_name",
+        "title",
+        "note",
+        "due_at",
+        "status",
+        "version",
+        "owner",
+        "assignee",
+        "invited",
+        "handoff",
+        "history",
+        "my_role",
+        "allowed_actions",
+        "timezone"
+      ],
+      "type": "object"
+    },
+    "CareTaskListResponse": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/CareTaskDto"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "type": "object"
+    },
+    "CareTaskStatus": {
+      "enum": [
+        "PENDING_ACCEPT",
+        "ACCEPTED",
+        "NEEDS_REASSIGN",
+        "COMPLETED",
+        "CANCELLED"
+      ],
+      "type": "string"
+    },
+    "CareVersioned": {
+      "properties": {
+        "expected_version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "expected_version"
+      ],
+      "type": "object"
+    },
+    "CreateCareTaskRequest": {
+      "properties": {
+        "due_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "invitee_id": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "note",
+        "due_at",
+        "invitee_id"
+      ],
+      "type": "object"
+    },
+    "HandoffRequest": {
+      "properties": {
+        "expected_version": {
+          "type": "number"
+        },
+        "note": {
+          "type": "string"
+        },
+        "recipient_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "expected_version",
+        "note",
+        "recipient_id"
+      ],
+      "type": "object"
+    },
+    "ReassignRequest": {
+      "properties": {
+        "expected_version": {
+          "type": "number"
+        },
+        "invitee_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "expected_version",
+        "invitee_id"
+      ],
+      "type": "object"
+    }
+  }
+}

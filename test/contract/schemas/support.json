@@ -1,0 +1,202 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AppealRequest": {
+      "properties": {
+        "decision_version": {
+          "type": "number"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "decision_version"
+      ],
+      "type": "object"
+    },
+    "CaseAppeal": {
+      "properties": {
+        "created_at": {
+          "type": "string"
+        },
+        "decision_version": {
+          "type": "number"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "decision_version",
+        "created_at"
+      ],
+      "type": "object"
+    },
+    "CaseCategory": {
+      "enum": [
+        "TECHNICAL",
+        "PAYMENT",
+        "CLINICAL",
+        "PRIVACY"
+      ],
+      "type": "string"
+    },
+    "CaseDto": {
+      "properties": {
+        "appeal": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/CaseAppeal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attachment_name": {
+          "description": "Bản này chỉ lưu tên tệp minh chứng, chưa tải tệp lên.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "case_id": {
+          "type": "string"
+        },
+        "category": {
+          "$ref": "#/definitions/CaseCategory"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "decision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "history": {
+          "items": {
+            "$ref": "#/definitions/CaseEvent"
+          },
+          "type": "array"
+        },
+        "measure": {
+          "$ref": "#/definitions/CaseMeasure"
+        },
+        "reference": {
+          "description": "Mã lịch hoặc tham chiếu liên quan (có thể rỗng).",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/CaseStatus"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "version": {
+          "description": "Tăng mỗi lần công bố quyết định. Kháng nghị gắn với phiên bản quyết định người dùng đã đọc.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "case_id",
+        "category",
+        "reference",
+        "description",
+        "attachment_name",
+        "status",
+        "version",
+        "measure",
+        "decision",
+        "appeal",
+        "history",
+        "created_at",
+        "updated_at"
+      ],
+      "type": "object"
+    },
+    "CaseEvent": {
+      "properties": {
+        "at": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "text"
+      ],
+      "type": "object"
+    },
+    "CaseMeasure": {
+      "description": "Biện pháp tiếp theo mà nhóm có thẩm quyền chọn. Chỉ là yêu cầu tới nhóm đó, không phải kết quả đã hoàn tất.",
+      "enum": [
+        "NONE",
+        "EXPLAIN",
+        "REFUND_REVIEW",
+        "AMEND_REVIEW",
+        "HOLD"
+      ],
+      "type": "string"
+    },
+    "CaseStatus": {
+      "enum": [
+        "RECEIVED",
+        "IN_REVIEW",
+        "DECIDED",
+        "APPEALED"
+      ],
+      "type": "string"
+    },
+    "CreateCaseRequest": {
+      "properties": {
+        "attachment_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "category": {
+          "$ref": "#/definitions/CaseCategory"
+        },
+        "confirmed": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "category",
+        "reference",
+        "description",
+        "attachment_name",
+        "confirmed"
+      ],
+      "type": "object"
+    },
+    "SupplementRequest": {
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "type": "object"
+    }
+  }
+}

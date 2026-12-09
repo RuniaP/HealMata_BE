@@ -1,0 +1,168 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AcceptedResponse": {
+      "description": "Trả về bởi email-verifications và recoveries (thông báo chung, không lộ email có tồn tại hay không).",
+      "properties": {
+        "accepted": {
+          "type": "boolean"
+        },
+        "resend_after": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "accepted"
+      ],
+      "type": "object"
+    },
+    "AccountDto": {
+      "properties": {
+        "account_id": {
+          "type": "string"
+        },
+        "display_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "email": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "email_verified": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "ACTIVE",
+            "DISABLED"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "account_id",
+        "email",
+        "display_name",
+        "status",
+        "email_verified"
+      ],
+      "type": "object"
+    },
+    "NextStep": {
+      "description": "Bước tiếp theo nếu server đặt gate (email chưa xác minh, chưa có hồ sơ).",
+      "enum": [
+        "VERIFY_EMAIL",
+        "SETUP_PROFILE"
+      ],
+      "type": "string"
+    },
+    "ProfileDto": {
+      "properties": {
+        "display_name": {
+          "type": "string"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile_id",
+        "display_name",
+        "timezone"
+      ],
+      "type": "object"
+    },
+    "ProfileListResponse": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/ProfileDto"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "type": "object"
+    },
+    "SessionDto": {
+      "properties": {
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expires_in": {
+          "description": "Thời hạn access token, tính bằng giây (backend thật: 900).",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "refresh_token": {
+          "description": "Backend thật cấp refresh token (xoay vòng mỗi lần làm mới). Mock không có.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "token": {
+          "description": "Token phiên (null khi chỉ đọc phiên hiện tại). Cơ chế giữ phiên chưa chốt, đang giả định Bearer token.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "token",
+        "expires_at"
+      ],
+      "type": "object"
+    },
+    "SessionResponse": {
+      "description": "Trả về bởi login, registrations, email-verifications/confirm, provider/exchange, identities/link và GET /session.",
+      "properties": {
+        "account": {
+          "$ref": "#/definitions/AccountDto"
+        },
+        "next_step": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/NextStep"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "session": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SessionDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "account",
+        "session",
+        "next_step"
+      ],
+      "type": "object"
+    }
+  }
+}

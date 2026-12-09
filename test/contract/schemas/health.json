@@ -1,0 +1,327 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "AmendHealthRecordRequest": {
+      "properties": {
+        "expected_version": {
+          "type": "number"
+        },
+        "measured_at": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "expected_version",
+        "value",
+        "measured_at",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "CheckinAnswers": {
+      "description": "Đáp án lưu theo MÃ ổn định (không phụ thuộc ngôn ngữ). null = đã bỏ qua.",
+      "properties": {
+        "activityMinutes": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "feeling": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "severity": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "sleepHours": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "sleepQuality": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "stress": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "symptom": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "CheckinQuestionId": {
+      "enum": [
+        "feeling",
+        "sleepHours",
+        "sleepQuality",
+        "activityMinutes",
+        "stress",
+        "symptom",
+        "severity"
+      ],
+      "type": "string"
+    },
+    "CreateHealthRecordRequest": {
+      "properties": {
+        "answers": {
+          "$ref": "#/definitions/CheckinAnswers"
+        },
+        "client_entry_id": {
+          "description": "Lượt hỏi đáp: cùng một entry chỉ lưu một bản ghi (Idempotency-Key + client_entry_id).",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/definitions/HealthKind"
+        },
+        "measured_at": {
+          "type": "string"
+        },
+        "metric": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/HealthMetric"
+            },
+            {
+              "const": "CHECKIN",
+              "type": "string"
+            }
+          ]
+        },
+        "questionnaire_version": {
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/definitions/HealthSource"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "metric",
+        "value",
+        "unit",
+        "measured_at",
+        "source"
+      ],
+      "type": "object"
+    },
+    "HealthKind": {
+      "enum": [
+        "MEASUREMENT",
+        "CHECKIN"
+      ],
+      "type": "string"
+    },
+    "HealthMeasureDraft": {
+      "properties": {
+        "metric": {
+          "$ref": "#/definitions/HealthMetric"
+        },
+        "source": {
+          "$ref": "#/definitions/HealthSource"
+        },
+        "time": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "metric",
+        "value",
+        "time",
+        "source"
+      ],
+      "type": "object"
+    },
+    "HealthMetric": {
+      "enum": [
+        "BLOOD_PRESSURE",
+        "HEART_RATE",
+        "WEIGHT",
+        "TEMPERATURE"
+      ],
+      "type": "string"
+    },
+    "HealthRecordDto": {
+      "properties": {
+        "actor_name": {
+          "type": "string"
+        },
+        "answers": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/CheckinAnswers"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "$ref": "#/definitions/HealthKind"
+        },
+        "measured_at": {
+          "type": "string"
+        },
+        "metric": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/HealthMetric"
+            },
+            {
+              "const": "CHECKIN",
+              "type": "string"
+            }
+          ]
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "questionnaire_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "record_id": {
+          "type": "string"
+        },
+        "revisions": {
+          "items": {
+            "$ref": "#/definitions/HealthRevisionDto"
+          },
+          "type": "array"
+        },
+        "source": {
+          "$ref": "#/definitions/HealthSource"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "record_id",
+        "profile_id",
+        "kind",
+        "metric",
+        "value",
+        "unit",
+        "measured_at",
+        "source",
+        "actor_name",
+        "version",
+        "revisions",
+        "answers",
+        "questionnaire_version"
+      ],
+      "type": "object"
+    },
+    "HealthRecordListResponse": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/HealthRecordDto"
+          },
+          "type": "array"
+        },
+        "next_cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "type": "object"
+    },
+    "HealthRevisionDto": {
+      "properties": {
+        "actor_name": {
+          "type": "string"
+        },
+        "measured_at": {
+          "type": "string"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "recorded_at": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "version": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "version",
+        "value",
+        "measured_at",
+        "reason",
+        "actor_name",
+        "recorded_at"
+      ],
+      "type": "object"
+    },
+    "HealthSource": {
+      "enum": [
+        "SELF_ENTRY",
+        "EXTERNAL_DEVICE",
+        "CAREGIVER_ENTRY",
+        "SELF_REPORT"
+      ],
+      "type": "string"
+    }
+  }
+}

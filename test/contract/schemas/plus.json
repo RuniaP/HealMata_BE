@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "EntitlementDto": {
+      "properties": {
+        "expires_on": {
+          "description": "Dùng được đến hết ngày này (YYYY-MM-DD).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "period": {
+          "const": "MONTHLY",
+          "type": "string"
+        },
+        "price_vnd": {
+          "type": "number"
+        },
+        "renew": {
+          "description": "Gia hạn tự động đang bật.",
+          "type": "boolean"
+        },
+        "status": {
+          "$ref": "#/definitions/PlusStatus"
+        },
+        "transaction_ref": {
+          "description": "Tham chiếu giao dịch cửa hàng.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verified": {
+          "description": "Quyền lợi đã được server xác minh và đang được dùng.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "status",
+        "transaction_ref",
+        "verified",
+        "renew",
+        "expires_on",
+        "price_vnd",
+        "period"
+      ],
+      "type": "object"
+    },
+    "PlusStatus": {
+      "enum": [
+        "INACTIVE",
+        "PENDING",
+        "ACTIVE",
+        "CANCELLED",
+        "REFUNDED"
+      ],
+      "type": "string"
+    },
+    "PurchaseRequest": {
+      "properties": {
+        "store_receipt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "store_receipt"
+      ],
+      "type": "object"
+    },
+    "RestoreRequest": {
+      "properties": {
+        "simulated_store_result": {
+          "$ref": "#/definitions/StoreResult",
+          "description": "Chỉ bản giả lập: kết quả cửa hàng để thử. Backend thật bỏ qua."
+        },
+        "store_receipt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "store_receipt"
+      ],
+      "type": "object"
+    },
+    "StoreResult": {
+      "enum": [
+        "found",
+        "missing",
+        "revoked"
+      ],
+      "type": "string"
+    }
+  }
+}
